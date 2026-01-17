@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday Riddhima ❤️</title>
+  <style>
+    :root{
+      --bg1:#ff4f9a;
+      --bg2:#14001a;
+      --accent:hotpink;
+      --text:#fff;
+    }
+    html,body{height:100%;margin:0;font-family:Segoe UI,system-ui,-apple-system,Segoe UI Emoji,Helvetica,Arial;color:var(--text);background:radial-gradient(circle,var(--bg1),var(--bg2));overflow:hidden}
+    /* canvases behind content, non-interactive */
+    canvas{position:fixed;inset:0;pointer-events:none;z-index:0;display:block}
+    .container{position:relative;z-index:10;padding:40px 16px;text-align:center;max-width:960px;margin:0 auto}
+    h1{font-size:clamp(1.6rem,3.5vw,3.2rem);margin:0 0 .5rem;animation:glow 2s infinite}
+    @keyframes glow{0%{text-shadow:0 0 5px pink}50%{text-shadow:0 0 25px hotpink}100%{text-shadow:0 0 5px pink}}
+    .romantic{font-size:clamp(.95rem,2.2vw,1.25rem);width:90%;margin:0 auto 20px;line-height:1.45}
+    .slideshow{display:flex;justify-content:center;gap:16px;align-items:center;margin:0 auto}
+    .slideshow img{width:min(260px,42vw);height:min(260px,42vw);object-fit:cover;border-radius:20px;border:4px solid #fff;box-shadow:0 0 20px pink;display:block}
+    .controls{display:flex;gap:12px;justify-content:center;margin-top:18px}
+    button, .icon-btn{appearance:none;border:none;background:var(--accent);color:white;padding:10px 16px;border-radius:999px;font-size:1rem;cursor:pointer}
+    .icon-btn{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem .9rem}
+    .hearts{position:fixed;inset:0;pointer-events:none;z-index:5}
+    .hearts span{position:absolute;width:18px;height:18px;background:linear-gradient(135deg,#ff4f9a,#ff6fb0);transform:rotate(45deg);animation:float linear infinite;opacity:.95}
+    .hearts span:before,.hearts span:after{content:"";position:absolute;width:18px;height:18px;background:inherit;border-radius:50%}
+    .hearts span:before{top:-9px;left:0}
+    .hearts span:after{left:-9px;top:0}
+    @keyframes float{0%{transform:translateY(0) rotate(45deg) scale(.7);opacity:1}100%{transform:translateY(-900px) rotate(45deg) scale(1.2);opacity:0}}
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce){
+      *{animation:none!important;transition:none!important}
+    }
+    /* small screens spacing */
+    @media (max-width:460px){.container{padding-top:20px}}
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+  <canvas id="confetti"></canvas>
+
+  <div class="container" role="main">
+    <h1>🎂 Happy Birthday Riddhima ❤️</h1>
+    <p class="romantic">You are the most beautiful part of my life. Your smile brings peace to my heart and happiness to my soul. May your birthday be as lovely and special as you are 💖</p>
+
+    <div class="slideshow" aria-roledescription="image slideshow">
+      <img id="slide" alt="Photo slideshow" src="pic1.jpg" />
+    </div>
+
+    <div class="controls" aria-hidden="false">
+      <button id="musicToggle" class="icon-btn" aria-pressed="false" aria-label="Play our song">🎵 Play Our Song</button>
+      <button id="prev" class="icon-btn" aria-label="Previous photo">◀️ Prev</button>
+      <button id="next" class="icon-btn" aria-label="Next photo">Next ▶️</button>
+    </div>
+  </div>
+
+  <div class="hearts" aria-hidden="true"></div>
+  <audio id="music" src="song.mp3" preload="metadata"></audio>
+
+  <script>
+  // Configuration
+  (function(){
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- Slideshow ----
+    const images = ["pic1.jpg","pic2.jpg","pic3.jpg","pic4.jpg","pic5.jpg","pic6.jpg","pic7.jpg","pic8.jpg"];
+    let index = 0;
+    const slideEl = document.getElementById('slide');
+    // preload
+    const preloaded = [];
+    images.forEach(src => { const i=new Image(); i.src=src; preloaded.push(i); });
+
+    function show(i){
+      index = (i + images.length) % images.length;
+      slideEl.src = images[index];
+      slideEl.alt = `Photo ${index + 1} of ${images.length}`;
+    }
+    document.getElementById('prev').addEventListener('click', ()=> show(index-1));
+    document.getElementById('next').addEventListener('click', ()=> show(index+1));
+
+    // autoplay slideshow unless reduced motion
+    let slideshowTimer = null;
+    function startSlideshow(){
+      if(prefersReduced) return;
+      stopSlideshow();
+      slideshowTimer = setInterval(()=> show(index+1), 3000);
+    }
+    function stopSlideshow(){ if(slideshowTimer){clearInterval(slideshowTimer);slideshowTimer=null} }
+    // pause on hover/touch for better UX
+    slideEl.addEventListener('mouseenter', stopSlideshow);
+    slideEl.addEventListener('mouseleave', startSlideshow);
+    slideEl.addEventListener('touchstart', stopSlideshow, {passive:true});
+    slideEl.addEventListener('touchend', startSlideshow, {passive:true});
+    startSlideshow();
+
+    // ---- Music toggle ----
+    const music = document.getElementById('music');
+    const musicToggle = document.getElementById('musicToggle');
+    let isPlaying = false;
+    async function toggleMusic(){
+      if(isPlaying){
+        music.pause();
+        isPlaying=false;
+        musicToggle.textContent='🎵 Play Our Song';
+        musicToggle.setAttribute('aria-pressed','false');
+      } else {
+        try {
+          await music.play();
+          isPlaying=true;
+          musicToggle.textContent='⏸️ Pause Song';
+          musicToggle.setAttribute('aria-pressed','true');
+        } catch(err){
+          // Autoplay might be blocked; instruct user
+          alert('Playback prevented by browser. Click the play button to start the music.');
+        }
+      }
+    }
+    musicToggle.addEventListener('click', toggleMusic);
+
+    // keep button label in-sync if user uses native controls
+    music.addEventListener('pause', ()=> { isPlaying=false; musicToggle.textContent='🎵 Play Our Song'; musicToggle.setAttribute('aria-pressed','false'); });
+    music.addEventListener('play', ()=> { isPlaying=true; musicToggle.textContent='⏸️ Pause Song'; musicToggle.setAttribute('aria-pressed','true'); });
+
+    // ---- Hearts (lightweight) ----
+    const heartsContainer = document.querySelector('.hearts');
+    let heartsCount = 0;
+    const maxHearts = 18;
+    if(!prefersReduced){
+      const heartGen = setInterval(()=>{
+        if(heartsCount >= maxHearts) return;
+        const h = document.createElement('span');
+        heartsCount++;
+        const size = 12 + Math.random()*22;
+        h.style.width = h.style.height = size + 'px';
+        h.style.left = (Math.random()*100) + 'vw';
+        h.style.bottom = '-30px';
+        h.style.animationDuration = (4 + Math.random()*6) + 's';
+        heartsContainer.appendChild(h);
+        // remove after animation
+        setTimeout(()=>{ h.remove(); heartsCount = Math.max(0, heartsCount-1); }, 11000);
+      }, 400);
+      // stop generating after some time to preserve performance
+      setTimeout(()=> clearInterval(heartGen), 60_000);
+    }
+
+    // ---- Canvases: fireworks + confetti ----
+    const canvasFire = document.getElementById('fireworks');
+    const ctx = canvasFire.getContext('2d');
+    const canvasConf = document.getElementById('confetti');
+    const cctx = canvasConf.getContext('2d');
+
+    function resizeCanvases(){
+      const w = innerWidth, h = innerHeight;
+      canvasFire.width = w; canvasFire.height = h;
+      canvasConf.width = w; canvasConf.height = h;
+    }
+    window.addEventListener('resize', resizeCanvases, {passive:true});
+    resizeCanvases();
+
+    // if user prefers reduced motion, skip heavy animations
+    if(!prefersReduced){
+      // --- simple fireworks (low CPU) ---
+      let fireworks = [];
+      class Firework {
+        constructor(x,y,targetY){
+          this.x = x; this.y = y; this.targetY = targetY;
+          this.speed = 6 + Math.random()*3;
+          this.exploded = false;
+        }
+        update(){
+          this.y -= this.speed;
+          if(this.y <= this.targetY && !this.exploded){
+            this.exploded = true;
+            for(let i=0;i<24;i++){
+              particles.push(new Particle(this.x,this.y));
+            }
+            return true; // signal to remove rocket
+          }
+          return false;
+        }
+        draw(){
+          ctx.fillStyle='rgba(255,255,255,0.9)';
+          ctx.fillRect(this.x, this.y, 3, 3);
+        }
+      }
+      class Particle {
+        constructor(x,y){
+          this.x = x; this.y = y;
+          const angle = Math.random()*Math.PI*2;
+          const speed = 1 + Math.random()*4;
+          this.vx = Math.cos(angle)*speed;
+          this.vy = Math.sin(angle)*speed;
+          this.life = 40 + Math.floor(Math.random()*40);
+          this.color = `hsl(${Math.floor(Math.random()*360)},80%,60%)`;
+        }
+        update(){ this.x += this.vx; this.y += this.vy; this.vy += 0.03; this.life--; }
+        draw(){ ctx.fillStyle=this.color; ctx.fillRect(this.x, this.y, 2, 2); }
+      }
+      let particles = [];
+      function animateFireworks(){
+        ctx.clearRect(0,0,canvasFire.width,canvasFire.height);
+        if(Math.random() < 0.04) fireworks.push(new Firework(Math.random()*canvasFire.width, canvasFire.height, canvasFire.height*0.2 + Math.random()*canvasFire.height*0.5));
+        // update fireworks
+        for(let i = fireworks.length - 1; i >= 0; i--){
+          const f = fireworks[i];
+          if(f.update()) fireworks.splice(i,1);
+          else f.draw();
+        }
+        // particles
+        for(let i = particles.length - 1; i >= 0; i--){
+          const p = particles[i];
+          p.update(); p.draw();
+          if(p.life <= 0) particles.splice(i,1);
+        }
+        requestAnimationFrame(animateFireworks);
+      }
+      animateFireworks();
+
+      // --- confetti (low cost circles) ---
+      const confetti = [];
+      const confettiCount = Math.min(120, Math.floor((canvasConf.width*canvasConf.height)/15000));
+      for(let i=0;i<confettiCount;i++){
+        confetti.push({x:Math.random()*canvasConf.width,y:Math.random()*canvasConf.height,r:Math.random()*5+2,d:Math.random()*2+0.5,color:`hsl(${Math.random()*360},90%,65%)`});
+      }
+      function drawConfetti(){
+        cctx.clearRect(0,0,canvasConf.width,canvasConf.height);
+        confetti.forEach(p=>{
+          cctx.beginPath(); cctx.fillStyle = p.color;
+          cctx.ellipse(p.x,p.y,p.r,p.r*0.7,0,0,Math.PI*2);
+          cctx.fill();
+          p.y += p.d;
+          p.x += Math.sin(p.y*0.01) * 0.6;
+          if(p.y > canvasConf.height + 10){ p.y = -10; p.x = Math.random()*canvasConf.width; }
+        });
+        requestAnimationFrame(drawConfetti);
+      }
+      drawConfetti();
+    } // end reduced-motion check
+
+    // expose utilities (optional)
+    window._hb_show = show;
+    window._hb_toggleMusic = toggleMusic;
+  })();
+  </script>
+</body>
+</html>
